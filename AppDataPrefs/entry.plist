@@ -8,8 +8,6 @@
 		<string>AppDataPrefs</string>
 		<key>cell</key>
 		<string>PSLinkCell</string>
-		<key>detail</key>
-		<string>ADPreferencesController</string>
 		<key>icon</key>
 		<string>AppData.png</string>
 		<key>isController</key>

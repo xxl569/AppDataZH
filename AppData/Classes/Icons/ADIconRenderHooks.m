@@ -121,7 +121,9 @@ __attribute__((constructor)) static void ADIconInstallRenderHooks(void) {
             if (ADIconInfoMethodMatches(cls,image)) MSHookMessageEx(cls,image,(IMP)ADIconImage,(IMP *)&ADIconOriginalImage);
             else NSLog(@"[ADIcon] iconImageWithInfo: absent or ABI mismatch; skipped");
             [[NSNotificationCenter defaultCenter] addObserverForName:ADIconOverridesDidChangeNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { ADIconRefreshVisible(); }];
-            ADIconRefreshVisible();
+            if ([ADIconOverrideStore sharedStore].enabled && [ADIconOverrideStore sharedStore].count > 0) {
+                ADIconRefreshVisible();
+            }
         });
     });
 }

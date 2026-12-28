@@ -6,6 +6,7 @@
 //
 
 #import "ADSettings.h"
+#import <CoreFoundation/CoreFoundation.h>
 
 static CFStringRef const kADSettingsDarwinReloadNotification = CFSTR("com.fouadraheb.appdata/ReloadPrefs");
 
@@ -35,12 +36,14 @@ static void ADSettingsDarwinReloadCallback(CFNotificationCenterRef center, void 
     [self.userDefaults registerDefaults:self.class.defaultsDictionary];
     [self.userDefaults addObserver:self forKeyPath:kSwipeUpEnabled options:NSKeyValueObservingOptionNew context:NULL];
     [self.userDefaults addObserver:self forKeyPath:kAppearance options:NSKeyValueObservingOptionNew context:NULL];
-    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
-                                    NULL,
-                                    ADSettingsDarwinReloadCallback,
-                                    kADSettingsDarwinReloadNotification,
-                                    NULL,
-                                    CFNotificationSuspensionBehaviorDeliverImmediately);
+    if ([[NSBundle mainBundle].bundleIdentifier isEqualToString:@"com.apple.springboard"]) {
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                        NULL,
+                                        ADSettingsDarwinReloadCallback,
+                                        kADSettingsDarwinReloadNotification,
+                                        NULL,
+                                        CFNotificationSuspensionBehaviorDeliverImmediately);
+    }
 }
 
 - (void)observeValueForKeyPath:(NSString *) keyPath ofObject:(id) object change:(NSDictionary *) change context:(void *) context {

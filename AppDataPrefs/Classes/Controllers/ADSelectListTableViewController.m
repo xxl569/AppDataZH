@@ -20,13 +20,15 @@
 @implementation ADSelectListTableViewController
 
 - (instancetype)initWithStyle:(UITableViewStyle)style title:(NSString *)title items:(NSArray *)items values:(NSArray *)values currentValue:(NSString *)value popViewOnSelect:(BOOL)back changeBlock:(ADListItemChange)block {
-    self.title = title;
-    self.listItems = items;
-    self.listValues = values;
-    self.currentValue = value;
-    self.popView = back;
-    self.itemChangedBlock = block;
-    return [self initWithStyle:style];
+    if (self = [super initWithStyle:style]) {
+        self.title = title;
+        self.listItems = items;
+        self.listValues = values;
+        self.currentValue = value;
+        self.popView = back;
+        self.itemChangedBlock = block;
+    }
+    return self;
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)theTableView {
