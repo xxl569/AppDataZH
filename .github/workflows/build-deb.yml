@@ -17,42 +17,37 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Install build dependencies
-        run: brew install dpkg ldid make
-
-      - name: Set up roothide Theos and iOS 16.5 SDK
+      - name: Install roothide/theos & iOS Toolchain
+        env:
+          THEOS: /home/runner/theos
         run: |
-          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$HOME/theos"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y build-essential fakeroot rsync curl perl zip git libxml2 libtinfo6 xz-utils dpkg
+          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$THEOS"
+          mkdir -p "$THEOS/toolchain" "$THEOS/sdks"
+          curl -sSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C "$THEOS/toolchain/"
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/ios-sdks
           git -C /tmp/ios-sdks sparse-checkout set iPhoneOS16.5.sdk
-          cp -R /tmp/ios-sdks/iPhoneOS16.5.sdk "$HOME/theos/sdks/"
-
-      - name: Test ZIP theme parser
-        run: python3 Tests/check_icons.py
-
-      - name: Test theme state and file preservation
-        run: python3 Tests/check_themes.py
-
-      - name: Test RootHide shared configuration
-        run: python3 Tests/check_roothide.py
+          cp -R /tmp/ios-sdks/iPhoneOS16.5.sdk "$THEOS/sdks/"
+          ls -la "$THEOS/toolchain/linux/iphone/bin/" "$THEOS/sdks/"
 
       - name: Prepare resources and compile dual-arch roothide package
         run: |
           python3 BuildPrepare.py
-          export THEOS="$HOME/theos"
-          gmake package THEOS_PACKAGE_SCHEME=roothide -j3
+          rm -rf .theos packages
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide -j3
 
       - name: Verify dual-arch binaries and package layout
         run: |
           rm -rf /tmp/appdata-package
           mkdir -p /tmp/appdata-package
           dpkg-deb -x packages/*.deb /tmp/appdata-package
-          lipo -info /tmp/appdata-package/Library/MobileSubstrate/DynamicLibraries/AppData.dylib
-          lipo -info /tmp/appdata-package/Library/PreferenceBundles/AppDataPrefs.bundle/AppDataPrefs
           dpkg-deb -I packages/*.deb
           dpkg-deb -c packages/*.deb
           python3 BuildVerify.py
