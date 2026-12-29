@@ -311,12 +311,16 @@
             [ADAppearance applyStylesToCell:cell];
             cell.textLabel.text = @"RootHide 黑名单";
             NSError *readError = nil, *editError = nil;
+            BOOL whitelistMode = [ADRootHideBridge isWhitelistMode];
             UISwitch *toggle = [UISwitch new];
             toggle.on = [ADRootHideBridge blacklistedForIdentifier:self.appData.bundleIdentifier error:&readError];
             BOOL editable = [ADRootHideBridge canEditIdentifier:self.appData.bundleIdentifier bundlePath:self.appData.bundleURL.path error:&editError];
             toggle.enabled = self.appData.isApplication && editable && !readError;
-            toggle.accessibilityLabel = @"RootHide 黑名单，与管理器配置同步";
-            cell.detailTextLabel.text = editError.localizedDescription ?: readError.localizedDescription ?: @"与管理器同步；更改后重新启动目标应用";
+            toggle.accessibilityLabel = whitelistMode ? @"RootHide 黑名单，当前为白名单模式，开启屏蔽越狱、关闭放行" : @"RootHide 黑名单，与管理器配置同步";
+            NSString *defaultDetail = whitelistMode
+                ? @"白名单模式：开启即屏蔽越狱，关闭即放行；更改后重启应用"
+                : @"与管理器同步；更改后重新启动目标应用";
+            cell.detailTextLabel.text = editError.localizedDescription ?: readError.localizedDescription ?: defaultDetail;
             [toggle addTarget:self action:@selector(adRootHideToggleChanged:) forControlEvents:UIControlEventValueChanged];
             cell.accessoryView = toggle;
             return cell;

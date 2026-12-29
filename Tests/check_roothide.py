@@ -17,8 +17,10 @@ int main(void) { @autoreleasepool {
  [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
  CHECK(![ADRootHideBridge setBlacklisted:YES forIdentifier:@"com.test.app" bundlePath:@"/tmp/App.app" error:&e]);
  CHECK(![fm fileExistsAtPath:path]);
+ CHECK(![ADRootHideBridge isWhitelistMode]);
  NSDictionary *original=@{@"appconfig":@{@"com.test.other":@YES},@"whitelistMode":@YES,@"custom":@"keep"};
  [original writeToFile:path atomically:YES]; e=nil;
+ CHECK([ADRootHideBridge isWhitelistMode]);
  CHECK([ADRootHideBridge setBlacklisted:YES forIdentifier:@"com.test.app" bundlePath:@"/tmp/App.app" error:&e]);
  CHECK([ADRootHideBridge blacklistedForIdentifier:@"com.test.app" error:&e]);
  NSDictionary *saved=[NSDictionary dictionaryWithContentsOfFile:path];

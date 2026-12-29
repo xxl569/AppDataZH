@@ -23,6 +23,10 @@ static NSDictionary *ADRootHideRead(NSError **error) {
     return root;
 }
 @implementation ADRootHideBridge
++ (BOOL)isWhitelistMode {
+    NSDictionary *root = ADRootHideRead(NULL);
+    return root && [root[@"whitelistMode"] boolValue];
+}
 + (BOOL)blacklistedForIdentifier:(NSString *)identifier error:(NSError **)error {
     if (!identifier.length) return ADRootHideFail(error, @"应用标识不可用。");
     NSDictionary *root = ADRootHideRead(error);

@@ -1,6 +1,6 @@
 Package: com.xxl.appdata.zh
 Name: AppData 中文版 (双架构)
-Version: 1.3.6+zh.roothide1
+Version: 1.3.6+zh.roothide2
 Description: 主屏幕应用数据管理完整中文版（支持应用包/数据目录直达、清理缓存、清除数据、修改角标、版本升降、图标管理、RootHide 黑名单与 Choicy 开关），arm64 + arm64e 双架构通用（支持 iPhone 8 Plus / SE3 / 11 等 roothide 设备）。
 Section: Tweaks
 Architecture: iphoneos-arm64e
