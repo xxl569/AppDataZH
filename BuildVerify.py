@@ -99,7 +99,7 @@ assert prefs_info_path.is_file()
 prefs_info = plistlib.loads(prefs_info_path.read_bytes())
 assert prefs_info.get('CFBundleExecutable') == 'AppDataPrefs', prefs_info
 assert prefs_info.get('NSPrincipalClass') == 'ADPreferencesController', prefs_info
-assert '$(' not in prefs_info_path.read_text(encoding='utf-8'), 'unexpanded Xcode macro in Info.plist'
+assert all('$(' not in str(v) for v in prefs_info.values()), f'unexpanded Xcode macro in Info.plist: {prefs_info}'
 assert (root / 'Library/Application Support/AppData/Resources.bundle/VersionControl.png').is_file()
 assert (root / 'Library/Application Support/AppData/Resources.bundle/AppDataIcon@2x.png').is_file()
 assert not (root / 'var/jb').exists(), 'unexpected /var/jb prefix inside roothide package'
